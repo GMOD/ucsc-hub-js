@@ -12,7 +12,7 @@ const PARENT_TRACK_KEYS = new Set([
 
 // a track's container name, dropping the trailing `on`/`off` visibility flag
 function parentName(stanza: RaStanza) {
-  return stanza.data.parent?.split(' ')[0]
+  return stanza.data.parent?.split(/\s+/, 1)[0]
 }
 
 /**
