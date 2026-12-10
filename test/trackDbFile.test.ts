@@ -68,6 +68,16 @@ test('inherits type from a parent track', () => {
   expect(() => new TrackDbFile(input)).not.toThrow()
 })
 
+test.each([' ', '\t'])(
+  'inherits parent settings with %j before the visibility flag',
+  separator => {
+    const input =
+      'track parent\ncompositeTrack on\ntype bigBed\n\n' +
+      `track child\nparent parent${separator}on\nbigDataUrl child.bb\n`
+    expect(new TrackDbFile(input).settings('child').type).toBe('bigBed')
+  },
+)
+
 test('settings() merges parent entries with child overriding', () => {
   const input =
     'track grandparent\nsuperTrack on\nshortLabel gp\nlongLabel from-gp\n\n' +
