@@ -31,10 +31,14 @@ test("throws if each track doesn't start with track", () => {
   ).toThrow(/trackDb has .* instead of "track" as the first line/)
 })
 
-test('throws if a track is missing required keys', () => {
-  expect(
-    () => new TrackDbFile('track dnaseSignal\nbigDataUrl dnaseSignal.bigWig\n'),
-  ).toThrow(/Track .* is missing required entry:/)
+test('a track with no shortLabel takes its track name as one', () => {
+  const trackDb = new TrackDbFile(
+    'track parent\ncompositeTrack on\ntype bigBed\n\n' +
+      'track child\nparent parent\nbigDataUrl child.bb\n',
+  )
+  expect(trackDb.data.parent?.data.shortLabel).toBe('parent')
+  expect(trackDb.data.child?.data.shortLabel).toBe('child')
+  expect(trackDb.settings('child').shortLabel).toBe('child')
 })
 
 test("throws if each track isn't a parent track and doesn't have bigDataUrl", () => {

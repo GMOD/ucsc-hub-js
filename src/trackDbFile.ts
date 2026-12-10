@@ -17,7 +17,8 @@ function parentName(stanza: RaStanza) {
 
 /**
  * Class representing a trackDb.txt file. Throws unless every stanza keys on
- * "track" and carries the required entries.
+ * "track" and carries the required entries. A track with no shortLabel takes
+ * its track name as one, as the UCSC browser's trackDbPolish does.
  */
 export default class TrackDbFile extends RaFile {
   constructor(
@@ -25,6 +26,9 @@ export default class TrackDbFile extends RaFile {
     options?: ConstructorParameters<typeof RaFile>[1],
   ) {
     super(trackDbFile, { ...options, checkIndent: false })
+    for (const [trackName, track] of Object.entries(this.data)) {
+      track.data.shortLabel ||= trackName
+    }
   }
 
   protected validate() {
@@ -36,11 +40,7 @@ export default class TrackDbFile extends RaFile {
     }
     for (const [trackName, track] of Object.entries(this.data)) {
       const trackKeys = Object.keys(track.data)
-      validateRequiredFieldsArePresent(
-        track,
-        ['track', 'shortLabel'],
-        `Track ${trackName}`,
-      )
+      validateRequiredFieldsArePresent(track, ['track'], `Track ${trackName}`)
 
       if (!trackKeys.some(key => PARENT_TRACK_KEYS.has(key))) {
         if (!trackKeys.includes('bigDataUrl')) {

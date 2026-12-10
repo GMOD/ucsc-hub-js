@@ -95,11 +95,12 @@ require other keys.
 ### `TrackDbFile` extends `RaFile`
 
 `TrackDbFile` parses a trackDb.txt file. Every stanza must key on `track` and
-requires `track` and `shortLabel`. A track that is not a container
-(`superTrack`, `compositeTrack`, `container`, or `view`) also requires
-`bigDataUrl`, plus a `type` set on the track itself or inherited from a parent.
-`TrackDbFile` skips the indentation check, since subtracks are conventionally
-indented under their parent.
+requires `track`; a track with no `shortLabel` takes its track name as one, as
+the UCSC browser does. A track that is not a container (`superTrack`,
+`compositeTrack`, `container`, or `view`) also requires `bigDataUrl`, plus a
+`type` set on the track itself or inherited from a parent. `TrackDbFile` skips
+the indentation check, since subtracks are conventionally indented under their
+parent.
 
 - **`settings(trackName)`** — returns the track's entries merged with those of
   its parents, where a closer entry overrides a more distant one. Throws if the
