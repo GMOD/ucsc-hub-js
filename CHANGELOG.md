@@ -1,3 +1,9 @@
+## [2.2.0](https://github.com/GMOD/ucsc-hub-js/compare/v2.1.0...v2.2.0) (2026-12-10)
+
+### Other Changes
+
+- A track with no shortLabel takes its track name as one, as the UCSC browser's trackDbPolish does, instead of throwing: GenArk's HG002 hubs (GCA_018852605.3, GCA_018852615.3) now ship FIRE subtracks without one ([b79271d](https://github.com/GMOD/ucsc-hub-js/commit/b79271dba23a62be98d8c521d71501e58cd66670))
+
 ## [2.1.0](https://github.com/GMOD/ucsc-hub-js/compare/v2.0.13...v2.1.0) (2026-11-17)
 
 ### Chores
