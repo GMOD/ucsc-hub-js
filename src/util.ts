@@ -35,7 +35,15 @@ function isInclude(line: string) {
 // The lines of a stanza that carry data: comments and include directives don't
 export function dataLines(stanza: string | string[]) {
   const lines = typeof stanza === 'string' ? splitLines(stanza) : stanza
-  return lines.filter(line => !isComment(line) && !isInclude(line))
+  // a line continuing one that ends in "\" is text, whatever word it starts with
+  let continued = false
+  return lines.filter(line => {
+    const skipped = isComment(line) || (!continued && isInclude(line))
+    if (!skipped) {
+      continued = line.trimEnd().endsWith('\\')
+    }
+    return !skipped
+  })
 }
 
 // validate that all required fields are present in the stanza

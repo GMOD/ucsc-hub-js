@@ -98,3 +98,14 @@ test('skips include directives sharing a stanza with data lines', () => {
   expect(Object.keys(raFile.data)).toEqual(['valueA'])
   expect(raFile.data.valueA?.data.key2).toEqual('valueB')
 })
+
+test('keeps a continuation line that begins with "include"', () => {
+  const raFile = new RaFile(
+    'key1 a\nkey2 these reads \\\ninclude every sample\nkey3 c\n',
+  )
+  expect(raFile.data.a?.data).toEqual({
+    key1: 'a',
+    key2: 'these reads include every sample',
+    key3: 'c',
+  })
+})
