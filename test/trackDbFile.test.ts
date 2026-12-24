@@ -111,3 +111,11 @@ test('settings() keeps entries that collide with Object.prototype', () => {
   expect(Object.hasOwn(settings, '__proto__')).toBe(true)
   expect(settings).toMatchObject({ toString: 'custom' })
 })
+
+test('finds a parent whose visibility flag follows a tab', () => {
+  const trackDb = new TrackDbFile(
+    'track p\ncompositeTrack on\nshortLabel p\ntype bigBed\n\n' +
+      'track c\nparent p\toff\nshortLabel c\nbigDataUrl c.bb\n',
+  )
+  expect(trackDb.settings('c').type).toEqual('bigBed')
+})
