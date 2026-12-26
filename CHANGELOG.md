@@ -1,3 +1,14 @@
+## [2.2.1](https://github.com/GMOD/ucsc-hub-js/compare/v2.2.0...v2.2.1) (2026-12-26)
+
+### Documentation
+
+- Npm trust needs --allow-publish and npm 11.15 ([b4a7c30](https://github.com/GMOD/ucsc-hub-js/commit/b4a7c30fd72b732c2178f2c446ee02a144911045))
+
+### Other Changes
+
+- Keep a continuation line that begins with "include" ([ab82e5d](https://github.com/GMOD/ucsc-hub-js/commit/ab82e5d3114eb4e620f6e9d8859d2e5a58e36868))
+- Split a parent setting on any whitespace ([5624021](https://github.com/GMOD/ucsc-hub-js/commit/562402110cc397459749efeee22d827784e21bed))
+
 ## [2.2.0](https://github.com/GMOD/ucsc-hub-js/compare/v2.1.0...v2.2.0) (2026-12-10)
 
 ### Other Changes
