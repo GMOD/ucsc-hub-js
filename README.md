@@ -128,6 +128,8 @@ or `superTrack <name>`.
   track does not exist.
 - **`ancestors(trackName)`** — returns the stanzas of the tracks that contain
   this one, outermost first. Throws if the track does not exist.
+- **`dataTracks()`** — returns the names of the tracks that hold data, leaving
+  out the supertracks, composites and other tracks that only group them.
 
 ### `SingleFileHub`
 

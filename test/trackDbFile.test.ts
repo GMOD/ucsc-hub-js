@@ -222,3 +222,17 @@ test('requires a data track that sets view to have a bigDataUrl', () => {
     'Track b is missing required key "bigDataUrl"',
   ])
 })
+
+test('dataTracks() leaves out the tracks that only group others', () => {
+  const trackDb = new TrackDbFile(
+    'track sup\nsuperTrack on show\n\n' +
+      'track inSuper\nsuperTrack sup dense\ntype bigBed\nbigDataUrl s.bb\n\n' +
+      'track comp\nparent sup\ncompositeTrack on\ntype bigWig\n\n' +
+      'track view\nparent comp\nview Signal\n\n' +
+      'track inView\nparent view off\nview Signal\nbigDataUrl v.bw\n\n' +
+      'track empty\nsuperTrack on\n\n' +
+      'track alone\ntype bigBed\nbigDataUrl a.bb\n',
+  )
+  expect(trackDb.errors).toEqual([])
+  expect(trackDb.dataTracks()).toEqual(['inSuper', 'inView', 'alone'])
+})

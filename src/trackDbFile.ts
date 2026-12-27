@@ -94,14 +94,12 @@ export default class TrackDbFile extends RaFile {
 
   // A parent is never dropped, so its children keep the settings they inherit
   private dropInvalidTracks() {
-    const tracks = Object.entries(this.data)
-    const parents = new Set(tracks.map(([, track]) => parentName(track)))
+    const dataTracks = new Set(this.dataTracks())
     const valid = nullProtoRecord<RaStanza>()
-    for (const [trackName, track] of tracks) {
-      const problem =
-        parents.has(trackName) || isContainer(track)
-          ? undefined
-          : missingSetting(this.settings(trackName))
+    for (const [trackName, track] of Object.entries(this.data)) {
+      const problem = dataTracks.has(trackName)
+        ? missingSetting(this.settings(trackName))
+        : undefined
       if (problem === undefined) {
         valid[trackName] = track
       } else {
@@ -109,6 +107,19 @@ export default class TrackDbFile extends RaFile {
       }
     }
     this.data = valid
+  }
+
+  /**
+   * Gets the names of the tracks that hold data, in file order: those that no
+   * track names as its parent and that are not a supertrack, composite or other
+   * container.
+   */
+  dataTracks() {
+    const tracks = Object.entries(this.data)
+    const parents = new Set(tracks.map(([, track]) => parentName(track)))
+    return tracks
+      .filter(([name, track]) => !parents.has(name) && !isContainer(track))
+      .map(([name]) => name)
   }
 
   /**
