@@ -1,7 +1,7 @@
 import RaFile from './raFile.ts'
 import { nullProtoRecord, validateRequiredFieldsArePresent } from './util.ts'
 
-import type RaStanza from './raStanza.ts'
+import type { RaOptions, default as RaStanza } from './raStanza.ts'
 
 const PARENT_TRACK_KEYS = new Set([
   'superTrack',
@@ -21,11 +21,8 @@ function parentName(stanza: RaStanza) {
  * its track name as one, as the UCSC browser's trackDbPolish does.
  */
 export default class TrackDbFile extends RaFile {
-  constructor(
-    trackDbFile: string | string[],
-    options?: ConstructorParameters<typeof RaFile>[1],
-  ) {
-    super(trackDbFile, { ...options, checkIndent: false })
+  constructor(trackDbFile: string | string[] = [], options?: RaOptions) {
+    super(trackDbFile, options)
     for (const [trackName, track] of Object.entries(this.data)) {
       track.data.shortLabel ||= trackName
     }

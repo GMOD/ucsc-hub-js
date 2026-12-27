@@ -62,8 +62,10 @@ test('stores a stanza whose name collides with Object.prototype', () => {
   expect(raFile.data.__proto__?.data.key2).toEqual('b')
 })
 
-test('throws on an empty stanza', () => {
-  expect(() => new RaFile('')).toThrow(/Invalid stanza, was empty/)
+test('reads an empty file as holding no stanzas', () => {
+  for (const input of ['', '\n \n', '# a comment\n', ['']]) {
+    expect(new RaFile(input).data).toEqual({})
+  }
 })
 
 test('throws if stanzas have mismatched keys', () => {

@@ -24,3 +24,7 @@ test('throws if a genome entry is missing a required field', () => {
       ),
   ).toThrow(/is missing required entry:/)
 })
+
+test('says what an empty file is missing', () => {
+  expect(() => new GenomesFile('')).toThrow(/file must begin with a line like/)
+})

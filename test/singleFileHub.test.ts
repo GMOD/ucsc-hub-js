@@ -36,3 +36,22 @@ test('handles a hub with no track sections', () => {
   )
   expect(Object.keys(hub.tracks.data)).toEqual([])
 })
+
+test('says what an empty file is missing', () => {
+  expect(() => new SingleFileHub('')).toThrow(/must begin with a line like/)
+})
+
+test('reads mixed indentation in the hub and genome sections', () => {
+  const hub = new SingleFileHub(
+    'hub h\n shortLabel s\n\tlongLabel l\nemail e\n\ngenome g\n  twoBitPath g.2bit\n',
+  )
+  expect(hub.hubData.data.longLabel).toEqual('l')
+  expect(hub.genome.data.twoBitPath).toEqual('g.2bit')
+})
+
+test('skipValidation reads a hub with missing entries', () => {
+  const text = 'hub h\n\ngenome g\n\ntrack t\n'
+  expect(() => new SingleFileHub(text)).toThrow(/missing required entries/)
+  const hub = new SingleFileHub(text, { skipValidation: true })
+  expect(Object.keys(hub.tracks.data)).toEqual(['t'])
+})

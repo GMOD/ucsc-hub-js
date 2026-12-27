@@ -17,40 +17,58 @@ export function splitStanzas(text: string) {
     .split(/(?:[\t ]*\r?\n){2,}/)
 }
 
-// Split a stanza into its lines, handling both LF and CRLF.
-export function splitLines(stanza: string) {
-  return stanza.trimEnd().split(/\r?\n/)
+// The stanzas of a file that hold data: those of nothing but comments and
+// `include` directives don't
+export function dataStanzas(text: string) {
+  return splitStanzas(text).filter(stanza => dataLines(stanza).length > 0)
 }
 
-export function isComment(line: string) {
-  return line.trim().startsWith('#')
+// Split a stanza into its lines, handling both LF and CRLF.
+function splitLines(stanza: string) {
+  const text = stanza.trimEnd()
+  return text === '' ? [] : text.split(/\r?\n/)
 }
 
 // An `include` directive points at another file, which this parser does not
 // fetch. Note "includeSomething value" is a normal key, not a directive.
 function isInclude(line: string) {
-  return /^[\t ]*include\s/.test(line)
+  return /^include\s/.test(line)
 }
 
-// The lines of a stanza that carry data: comments and include directives don't
+// The key-value lines of a stanza, without their indentation. Comments and
+// include directives are dropped, and a line ending in "\" is joined to the
+// next.
 export function dataLines(stanza: string | string[]) {
   const lines = typeof stanza === 'string' ? splitLines(stanza) : stanza
-  // a line continuing one that ends in "\" is text, whatever word it starts with
-  let continued = false
-  return lines.filter(line => {
-    const skipped = isComment(line) || (!continued && isInclude(line))
-    if (!skipped) {
-      continued = line.trimEnd().endsWith('\\')
+  const joined: string[] = []
+  let continued = ''
+  for (const line of lines) {
+    const trimmed = line.trim()
+    if (trimmed === '') {
+      throw new Error('Invalid stanza, contained blank lines')
     }
-    return !skipped
-  })
+    if (!trimmed.startsWith('#')) {
+      if (trimmed.endsWith('\\')) {
+        continued += trimmed.slice(0, -1)
+      } else {
+        joined.push(continued + trimmed)
+        continued = ''
+      }
+    }
+  }
+  // a stanza ending on a "\" leaves a line unterminated: keep it instead of
+  // silently dropping it
+  if (continued) {
+    joined.push(continued.trimEnd())
+  }
+  return joined.filter(line => !isInclude(line))
 }
 
 // validate that all required fields are present in the stanza
 export function validateRequiredFieldsArePresent(
   stanza: RaStanza,
   requiredFields: string[],
-  description = '',
+  description: string,
 ) {
   const missingFields = requiredFields.filter(field => !stanza.data[field])
   if (missingFields.length > 0) {

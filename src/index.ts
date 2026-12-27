@@ -1,6 +1,7 @@
 export { default as RaFile } from './raFile.ts'
 export { default as TrackDbFile } from './trackDbFile.ts'
 export { default as RaStanza } from './raStanza.ts'
+export type { RaOptions } from './raStanza.ts'
 export { default as GenomesFile } from './genomesFile.ts'
 export { default as HubFile } from './hubFile.ts'
 export { default as SingleFileHub } from './singleFileHub.ts'

@@ -72,9 +72,9 @@ test('handles indented lines', () => {
   expect(stanza.nameKey).toEqual('key1')
 })
 
-test('ignores indentation with checkIndent false', () => {
+test('ignores mixed indentation', () => {
   const input = '    key1 value1\n\tkey2 value\n'
-  const stanza = new RaStanza(input, { checkIndent: false })
+  const stanza = new RaStanza(input)
   expect(stanza).toMatchSnapshot()
   expect(stanza.name).toEqual('value1')
   expect(stanza.nameKey).toEqual('key1')
@@ -134,9 +134,11 @@ test('handles keys that collide with Object.prototype members', () => {
 })
 
 test('throws on encountering blank lines', () => {
-  expect(() => new RaStanza('key1 value1\n\nkey2 value2')).toThrow(
-    /contained blank lines/,
-  )
+  for (const blank of ['', '  ']) {
+    expect(() => new RaStanza(`key1 value1\n${blank}\nkey2 value2`)).toThrow(
+      /contained blank lines/,
+    )
+  }
 })
 
 test("throws if the first line doesn't have a value", () => {
@@ -145,28 +147,22 @@ test("throws if the first line doesn't have a value", () => {
   )
 })
 
-test('throws on inconsistent indentation', () => {
-  expect(() => new RaStanza('    key1 value1\n  key2 value2\n')).toThrow(
-    /Inconsistent indentation of stanza/,
-  )
-  expect(
-    () =>
-      new RaStanza('    key1 value1\n  key2 value2\n', {
-        checkIndent: false,
-      }),
-  ).not.toThrow()
-})
-
 test('keeps a line left unterminated by a trailing backslash', () => {
   const stanza = new RaStanza('key1 value1\nkey2 a value that continues \\\n')
   expect(stanza.data.key2).toEqual('a value that continues')
 })
 
 test('splits keys from values on tabs and on runs of spaces', () => {
-  const stanza = new RaStanza('key1\tvalue1\nkey2   value2\n', {
-    checkIndent: false,
-  })
+  const stanza = new RaStanza('key1\tvalue1\nkey2   value2\n')
   expect(stanza.nameKey).toEqual('key1')
   expect(stanza.name).toEqual('value1')
   expect(stanza.data.key2).toEqual('value2')
+})
+
+test('holds no data when given only comments and includes', () => {
+  for (const text of ['', '# a comment\n', '  include other.ra\n']) {
+    const stanza = new RaStanza(text)
+    expect(stanza.nameKey).toBeUndefined()
+    expect(stanza.data).toEqual({})
+  }
 })

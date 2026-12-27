@@ -1,8 +1,14 @@
 import { expect, test } from 'vitest'
 
-import { RaFile, RaStanza } from '../src/index.ts'
+import * as api from '../src/index.ts'
 
-test('imports modules', () => {
-  expect(RaFile).not.toBeNull()
-  expect(RaStanza).not.toBeNull()
+test('exports the public classes', () => {
+  expect(Object.keys(api).sort()).toEqual([
+    'GenomesFile',
+    'HubFile',
+    'RaFile',
+    'RaStanza',
+    'SingleFileHub',
+    'TrackDbFile',
+  ])
 })

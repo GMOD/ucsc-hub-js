@@ -55,7 +55,7 @@ RaStanza {
 }
 `;
 
-exports[`ignores indentation with checkIndent false 1`] = `
+exports[`ignores mixed indentation 1`] = `
 RaStanza {
   "data": {
     "key1": "value1",

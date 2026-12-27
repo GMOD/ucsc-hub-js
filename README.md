@@ -53,7 +53,7 @@ a file) or one line (for a stanza) per entry.
 extends it, and `RaFile` holds one per stanza.
 
 ```js
-new RaStanza(text, { checkIndent = true, skipValidation = false })
+new RaStanza(text, { skipValidation = false })
 ```
 
 | Property  | Type                     |                                            |
@@ -62,8 +62,8 @@ new RaStanza(text, { checkIndent = true, skipValidation = false })
 | `nameKey` | `string \| undefined`    | The key of the first line, e.g. `'track'`  |
 | `name`    | `string \| undefined`    | The value of the first line, i.e. its name |
 
-`checkIndent` requires every line to share the same leading whitespace.
-`skipValidation` skips the subclass's required-field check.
+`skipValidation` skips the subclass's required-field check. A stanza that holds
+no data has no `nameKey` or `name`.
 
 ### `RaFile`
 
@@ -71,7 +71,7 @@ new RaStanza(text, { checkIndent = true, skipValidation = false })
 blank lines.
 
 ```js
-new RaFile(text, { checkIndent = true, skipValidation = false })
+new RaFile(text, { skipValidation = false })
 ```
 
 | Property  | Type                       |                                        |
@@ -83,8 +83,9 @@ Throws if the stanzas disagree on their first-line key, or if two share a name.
 
 ### `HubFile` extends `RaStanza`
 
-`HubFile` parses a hub.txt file and requires `hub`, `shortLabel`, `longLabel`,
-`genomesFile`, and `email`.
+`HubFile` parses a hub.txt file, reading only its first stanza as the UCSC
+browser does, and requires `hub`, `shortLabel`, `longLabel`, `genomesFile`, and
+`email`.
 
 ### `GenomesFile` extends `RaFile`
 
@@ -98,9 +99,7 @@ require other keys.
 requires `track`; a track with no `shortLabel` takes its track name as one, as
 the UCSC browser does. A track that is not a container (`superTrack`,
 `compositeTrack`, `container`, or `view`) also requires `bigDataUrl`, plus a
-`type` set on the track itself or inherited from a parent. `TrackDbFile` skips
-the indentation check, since subtracks are conventionally indented under their
-parent.
+`type` set on the track itself or inherited from a parent.
 
 - **`settings(trackName)`** — returns the track's entries merged with those of
   its parents, where a closer entry overrides a more distant one. Throws if the
@@ -112,7 +111,7 @@ parent.
 The first section is the hub, the second the genome, and the rest are tracks.
 
 ```js
-new SingleFileHub(hubText)
+new SingleFileHub(hubText, { skipValidation = false })
 ```
 
 | Property  | Type          |                                                    |
@@ -129,7 +128,7 @@ new SingleFileHub(hubText)
   `include` directives holds no data, and the parser drops it.
 - A line ending in `\` continues onto the next one, and the parser joins the
   two.
-- Both LF and CRLF line endings work.
+- Both LF and CRLF line endings work, and indentation is ignored.
 - Any run of whitespace separates a key from its value, tabs included.
 - Repeating a key is fine if the value matches; a conflicting value throws.
 - `data` objects have a null prototype, so a key like `constructor` is ordinary
