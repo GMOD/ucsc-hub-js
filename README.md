@@ -154,7 +154,8 @@ new SingleFileHub(hubText, { skipValidation = false })
   two.
 - Both LF and CRLF line endings work, and indentation is ignored.
 - Any run of whitespace separates a key from its value, tabs included.
-- Repeating a key is fine if the value matches; a conflicting value throws.
+- A repeated key takes its later value, except that the key naming the stanza
+  cannot change.
 - `data` objects have a null prototype, so a key like `constructor` is ordinary
   data.
 
