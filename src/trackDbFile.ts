@@ -1,18 +1,34 @@
 import RaFile from './raFile.ts'
-import { nullProtoRecord, validateRequiredFieldsArePresent } from './util.ts'
+import { nullProtoRecord } from './util.ts'
 
 import type { RaOptions, default as RaStanza } from './raStanza.ts'
 
-const PARENT_TRACK_KEYS = new Set([
-  'superTrack',
-  'compositeTrack',
-  'container',
-  'view',
-])
+const CONTAINER_KEYS = ['superTrack', 'compositeTrack', 'container', 'view']
 
-// a track's container name, dropping the trailing `on`/`off` visibility flag
-function parentName(stanza: RaStanza) {
-  return stanza.data.parent?.split(/\s/)[0]
+function firstWord(value: string | undefined) {
+  return value?.split(/\s/)[0]
+}
+
+// The name of the track containing this one, without the `on`/`off` visibility
+// flag that can follow it. Older hubs write `subTrack <name>` or
+// `superTrack <name>` for `parent <name>`, and UCSC still reads both. A
+// supertrack itself writes `superTrack on`.
+function parentName({ data }: RaStanza) {
+  const superTrack = firstWord(data.superTrack)
+  return (
+    firstWord(data.parent ?? data.subTrack) ??
+    (superTrack === 'on' ? undefined : superTrack)
+  )
+}
+
+// The setting that names a track's data file, which UCSC's validateOneTrack
+// requires by the track's type. A wig or bedGraph needs none.
+function dataUrlKey(type: string) {
+  const baseType = firstWord(type)
+  if (baseType === 'wig' || baseType === 'bedGraph') {
+    return undefined
+  }
+  return baseType === 'mathWig' ? 'mathDataUrl' : 'bigDataUrl'
 }
 
 /**
@@ -36,21 +52,17 @@ export default class TrackDbFile extends RaFile {
       )
     }
     for (const [trackName, track] of Object.entries(this.data)) {
-      const trackKeys = Object.keys(track.data)
-      validateRequiredFieldsArePresent(track, ['track'], `Track ${trackName}`)
-
-      if (!trackKeys.some(key => PARENT_TRACK_KEYS.has(key))) {
-        if (!trackKeys.includes('bigDataUrl')) {
-          throw new Error(
-            `Track ${trackName} is missing required key "bigDataUrl"`,
-          )
-        }
-        if (
-          !trackKeys.includes('type') &&
-          !('type' in this.settings(trackName))
-        ) {
+      if (!CONTAINER_KEYS.some(key => key in track.data)) {
+        const settings = this.settings(trackName)
+        if (settings.type === undefined) {
           throw new Error(
             `Neither track ${trackName} nor any of its parent tracks have the required key "type"`,
+          )
+        }
+        const urlKey = dataUrlKey(settings.type)
+        if (urlKey !== undefined && settings[urlKey] === undefined) {
+          throw new Error(
+            `Track ${trackName} is missing required key "${urlKey}"`,
           )
         }
       }
@@ -58,31 +70,38 @@ export default class TrackDbFile extends RaFile {
   }
 
   /**
+   * Gets the stanzas of the tracks that contain this one, outermost first. The
+   * walk up stops at a parent that is not in the file, or that it has already
+   * passed. Throws if the track does not exist.
+   */
+  ancestors(trackName: string) {
+    return this.lineage(trackName).slice(0, -1)
+  }
+
+  /**
    * Gets all track entries including those of parent tracks, with closer
    * entries overriding more distant ones. Throws if the track does not exist.
    */
   settings(trackName: string) {
-    if (!Object.hasOwn(this.data, trackName)) {
-      throw new Error(`Track ${trackName} does not exist`)
-    }
-    const chain: RaStanza[] = []
-    const seen = new Set<string>()
-    let name: string | undefined = trackName
-    while (name && !seen.has(name)) {
-      seen.add(name)
-      const stanza: RaStanza | undefined = this.data[name]
-      if (stanza) {
-        chain.push(stanza)
-        name = parentName(stanza)
-      } else {
-        name = undefined
-      }
-    }
-    // Merge root-first so closer (child) entries override more distant ones
     const settings = nullProtoRecord<string>()
-    for (const stanza of chain.reverse()) {
+    for (const stanza of this.lineage(trackName)) {
       Object.assign(settings, stanza.data)
     }
     return settings
+  }
+
+  // the track's ancestors, outermost first, then the track itself
+  private lineage(trackName: string) {
+    let stanza = this.data[trackName]
+    if (!stanza) {
+      throw new Error(`Track ${trackName} does not exist`)
+    }
+    const seen = new Set<RaStanza>()
+    while (stanza && !seen.has(stanza)) {
+      seen.add(stanza)
+      const parent = parentName(stanza)
+      stanza = parent === undefined ? undefined : this.data[parent]
+    }
+    return [...seen].reverse()
   }
 }

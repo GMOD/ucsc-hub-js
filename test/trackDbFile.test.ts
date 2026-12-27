@@ -119,3 +119,56 @@ test('finds a parent whose visibility flag follows a tab', () => {
   )
   expect(trackDb.settings('c').type).toEqual('bigBed')
 })
+
+test('reads an empty file as holding no tracks', () => {
+  expect(new TrackDbFile('').data).toEqual({})
+})
+
+test('requires the data url that the type of a track calls for', () => {
+  const make = (lines: string) => () => new TrackDbFile(`track t\n${lines}`)
+  expect(make('type mathWig')).toThrow(/missing required key "mathDataUrl"/)
+  expect(make('type mathWig\nmathDataUrl + a.bw b.bw')).not.toThrow()
+  expect(make('type wig 0 100')).not.toThrow()
+  expect(make('type bedGraph 4')).not.toThrow()
+  expect(make('type bigWig')).toThrow(/missing required key "bigDataUrl"/)
+})
+
+test('inherits bigDataUrl from a parent track', () => {
+  const trackDb = new TrackDbFile(
+    'track p\ncompositeTrack on\ntype bigWig\nbigDataUrl p.bw\n\n' +
+      'track c\nparent p\n',
+  )
+  expect(trackDb.settings('c').bigDataUrl).toEqual('p.bw')
+})
+
+test.each(['parent', 'subTrack', 'superTrack'])(
+  'finds the parent that a %s setting names',
+  key => {
+    const trackDb = new TrackDbFile(
+      'track p\nsuperTrack on show\ntype bigBed\n\n' +
+        `track c\n${key} p off\nbigDataUrl c.bb\n`,
+    )
+    expect(trackDb.settings('c').type).toEqual('bigBed')
+  },
+)
+
+test('ancestors() lists the containers of a track, outermost first', () => {
+  const trackDb = new TrackDbFile(
+    'track a\nsuperTrack on\n\n' +
+      'track b\nparent a\ncompositeTrack on\n\n' +
+      'track c\nparent b off\ntype bigBed\nbigDataUrl c.bb\n\n' +
+      'track d\nparent absent\ntype bigBed\nbigDataUrl d.bb\n',
+  )
+  const names = (track: string) => trackDb.ancestors(track).map(s => s.name)
+  expect(names('c')).toEqual(['a', 'b'])
+  expect(names('a')).toEqual([])
+  expect(names('d')).toEqual([])
+  expect(() => trackDb.ancestors('absent')).toThrow(/does not exist/)
+})
+
+test('ancestors() ends on a cycle of parents', () => {
+  const trackDb = new TrackDbFile(
+    'track a\nsuperTrack on\nparent b\n\ntrack b\nsuperTrack on\nparent a\n',
+  )
+  expect(trackDb.ancestors('a').map(s => s.name)).toEqual(['b'])
+})

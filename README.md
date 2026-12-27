@@ -98,12 +98,19 @@ require other keys.
 `TrackDbFile` parses a trackDb.txt file. Every stanza must key on `track` and
 requires `track`; a track with no `shortLabel` takes its track name as one, as
 the UCSC browser does. A track that is not a container (`superTrack`,
-`compositeTrack`, `container`, or `view`) also requires `bigDataUrl`, plus a
-`type` set on the track itself or inherited from a parent.
+`compositeTrack`, `container`, or `view`) also requires a `type` and the data
+URL that type calls for, each set on the track itself or inherited from a
+parent: `mathDataUrl` for `mathWig`, none for `wig` and `bedGraph`, and
+`bigDataUrl` for the rest.
+
+A track names its parent with `parent`, or in older hubs with `subTrack` or
+`superTrack <name>`.
 
 - **`settings(trackName)`** — returns the track's entries merged with those of
   its parents, where a closer entry overrides a more distant one. Throws if the
   track does not exist.
+- **`ancestors(trackName)`** — returns the stanzas of the tracks that contain
+  this one, outermost first. Throws if the track does not exist.
 
 ### `SingleFileHub`
 
