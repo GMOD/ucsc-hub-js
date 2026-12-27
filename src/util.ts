@@ -7,14 +7,11 @@ export function nullProtoRecord<V>(): Record<string, V> {
   return Object.create(null)
 }
 
-// Split a file into stanzas on runs of one or more blank lines (trailing
-// whitespace on the blank lines is tolerated). Leading and trailing blank
-// lines are dropped. Handles both LF and CRLF.
+// Split a file into stanzas on runs of one or more blank lines, which can hold
+// whitespace. Leading and trailing blank lines are dropped. Handles both LF and
+// CRLF.
 export function splitStanzas(text: string) {
-  return text
-    .replace(/^(?:[\t ]*\r?\n)+/, '')
-    .trimEnd()
-    .split(/(?:[\t ]*\r?\n){2,}/)
+  return text.trim().split(/\n\s*\n/)
 }
 
 // The stanzas of a file that hold data: those of nothing but comments and

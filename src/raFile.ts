@@ -21,25 +21,29 @@ export default class RaFile {
   constructor(raFile: string | string[] = [], options?: RaOptions) {
     const stanzas = typeof raFile === 'string' ? splitStanzas(raFile) : raFile
     for (const text of stanzas) {
-      const stanza = new RaStanza(text)
-      const { name, nameKey } = stanza
-      if (name !== undefined) {
-        this.nameKey ??= nameKey
-        if (nameKey !== this.nameKey) {
-          throw new Error(
-            'The first line in each stanza must have the same key. ' +
-              `Saw both ${this.nameKey} and ${nameKey}`,
-          )
-        }
-        if (Object.hasOwn(this.data, name)) {
-          throw new Error(`Got duplicate stanza name: ${name}`)
-        }
-        this.data[name] = stanza
-      }
+      this.addStanza(text)
     }
 
     if (!options?.skipValidation) {
       this.validate()
+    }
+  }
+
+  protected addStanza(text: string) {
+    const stanza = new RaStanza(text)
+    const { name, nameKey } = stanza
+    if (name !== undefined) {
+      this.nameKey ??= nameKey
+      if (nameKey !== this.nameKey) {
+        throw new Error(
+          'The first line in each stanza must have the same key. ' +
+            `Saw both ${this.nameKey} and ${nameKey}`,
+        )
+      }
+      if (Object.hasOwn(this.data, name)) {
+        throw new Error(`Got duplicate stanza name: ${name}`)
+      }
+      this.data[name] = stanza
     }
   }
 

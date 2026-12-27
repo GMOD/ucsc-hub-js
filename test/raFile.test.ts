@@ -111,3 +111,8 @@ test('keeps a continuation line that begins with "include"', () => {
     key3: 'c',
   })
 })
+
+test('separates stanzas on a line of any whitespace', () => {
+  const raFile = new RaFile('key1 a\n\u00a0\nkey1 b\r\n\t \r\n\r\nkey1 c\n')
+  expect(Object.keys(raFile.data)).toEqual(['a', 'b', 'c'])
+})

@@ -1,9 +1,7 @@
 import RaFile from './raFile.ts'
-import { nullProtoRecord } from './util.ts'
+import { nullProtoRecord, splitStanzas } from './util.ts'
 
 import type { RaOptions, default as RaStanza } from './raStanza.ts'
-
-const CONTAINER_KEYS = ['superTrack', 'compositeTrack', 'container', 'view']
 
 function firstWord(value: string | undefined) {
   return value?.split(/\s/)[0]
@@ -21,52 +19,96 @@ function parentName({ data }: RaStanza) {
   )
 }
 
-// The setting that names a track's data file, which UCSC's validateOneTrack
-// requires by the track's type. A wig or bedGraph needs none.
-function dataUrlKey(type: string) {
+// What a data track lacks, given its settings and those it inherits. The type
+// decides which setting has to name its data file, as in UCSC's
+// validateOneTrack; a wig or bedGraph needs none.
+function missingSetting({
+  type,
+  bigDataUrl,
+  mathDataUrl,
+}: Record<string, string>) {
   const baseType = firstWord(type)
-  if (baseType === 'wig' || baseType === 'bedGraph') {
-    return undefined
+  if (baseType === undefined) {
+    return 'and its parent tracks are missing required key "type"'
+  } else if (baseType === 'mathWig') {
+    return mathDataUrl === undefined
+      ? 'is missing required key "mathDataUrl"'
+      : undefined
+  } else {
+    return bigDataUrl === undefined &&
+      baseType !== 'wig' &&
+      baseType !== 'bedGraph'
+      ? 'is missing required key "bigDataUrl"'
+      : undefined
   }
-  return baseType === 'mathWig' ? 'mathDataUrl' : 'bigDataUrl'
+}
+
+// A track that groups others and has no data file of its own. A `view` groups
+// too, but only by being named as a parent: ENCODE's hubs also set `view` on
+// their data tracks.
+function isContainer({ data }: RaStanza) {
+  return (
+    firstWord(data.superTrack) === 'on' ||
+    data.compositeTrack !== undefined ||
+    data.container !== undefined
+  )
 }
 
 /**
- * Class representing a trackDb.txt file. Throws unless every stanza keys on
- * "track" and carries the required entries. A track with no shortLabel takes
- * its track name as one, as the UCSC browser's trackDbPolish does.
+ * Class representing a trackDb.txt file. A track that UCSC could not show is
+ * left out of `data` and does not stop the rest from loading, as in the UCSC
+ * browser: `errors` holds the reason. Throws only if the file has stanzas and
+ * none of them is a track.
+ *
+ * A track with no shortLabel takes its track name as one, as the UCSC browser's
+ * trackDbPolish does.
  */
 export default class TrackDbFile extends RaFile {
+  errors: Error[] = []
+
+  nameKey = 'track'
+
   constructor(trackDbFile: string | string[] = [], options?: RaOptions) {
-    super(trackDbFile, options)
+    super()
+    const stanzas =
+      typeof trackDbFile === 'string' ? splitStanzas(trackDbFile) : trackDbFile
+    for (const text of stanzas) {
+      try {
+        this.addStanza(text)
+      } catch (error) {
+        this.errors.push(error as Error)
+      }
+    }
+    const [firstError] = this.errors
+    if (firstError && Object.keys(this.data).length === 0) {
+      throw new Error(`Found no tracks in trackDb. ${firstError.message}`)
+    }
+
+    if (!options?.skipValidation) {
+      this.dropInvalidTracks()
+    }
     for (const [trackName, track] of Object.entries(this.data)) {
       track.data.shortLabel ||= trackName
     }
   }
 
-  protected validate() {
-    // an undefined nameKey means the file has no tracks at all, which is valid
-    if (this.nameKey !== undefined && this.nameKey !== 'track') {
-      throw new Error(
-        `trackDb has "${this.nameKey}" instead of "track" as the first line in each track`,
-      )
-    }
-    for (const [trackName, track] of Object.entries(this.data)) {
-      if (!CONTAINER_KEYS.some(key => key in track.data)) {
-        const settings = this.settings(trackName)
-        if (settings.type === undefined) {
-          throw new Error(
-            `Neither track ${trackName} nor any of its parent tracks have the required key "type"`,
-          )
-        }
-        const urlKey = dataUrlKey(settings.type)
-        if (urlKey !== undefined && settings[urlKey] === undefined) {
-          throw new Error(
-            `Track ${trackName} is missing required key "${urlKey}"`,
-          )
-        }
+  // A parent is never dropped, so its children keep the settings they inherit
+  private dropInvalidTracks() {
+    const tracks = Object.entries(this.data)
+    const parents = new Set(tracks.map(([, track]) => parentName(track)))
+    const valid = nullProtoRecord<RaStanza>()
+    for (const [trackName, track] of tracks) {
+      const problem =
+        parents.has(trackName) || isContainer(track)
+          ? undefined
+          : missingSetting(this.settings(trackName))
+      if (problem === undefined) {
+        valid[trackName] = track
+      } else {
+        this.errors.push(new Error(`Track ${trackName} ${problem}`))
       }
     }
+    this.data = valid
   }
 
   /**

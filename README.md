@@ -40,9 +40,10 @@ console.log(singleHub.hubData, singleHub.genome, singleHub.tracks)
 
 ## API
 
-Every class parses in its constructor and throws on invalid input, so a
-successfully constructed object is a valid one. This library reads hub files; it
-does not write them.
+Every class parses in its constructor and throws on invalid input, except that
+`TrackDbFile` leaves out a bad track and lists it in `errors`. So the data of a
+successfully constructed object is valid, unless you pass `skipValidation`. This
+library reads hub files; it does not write them.
 
 Pass text as a single string, or as an array of strings holding one stanza (for
 a file) or one line (for a stanza) per entry.
@@ -95,16 +96,32 @@ require other keys.
 
 ### `TrackDbFile` extends `RaFile`
 
-`TrackDbFile` parses a trackDb.txt file. Every stanza must key on `track` and
-requires `track`; a track with no `shortLabel` takes its track name as one, as
-the UCSC browser does. A track that is not a container (`superTrack`,
-`compositeTrack`, `container`, or `view`) also requires a `type` and the data
-URL that type calls for, each set on the track itself or inherited from a
-parent: `mathDataUrl` for `mathWig`, none for `wig` and `bedGraph`, and
-`bigDataUrl` for the rest.
+`TrackDbFile` parses a trackDb.txt file, whose stanzas each key on `track`. One
+bad track does not stop the rest from loading: `data` leaves it out, and
+`errors` holds the reason.
 
-A track names its parent with `parent`, or in older hubs with `subTrack` or
-`superTrack <name>`.
+```js
+const trackDb = new TrackDbFile(trackDbText)
+for (const error of trackDb.errors) {
+  console.warn(error.message)
+}
+```
+
+| Property | Type      |                                       |
+| -------- | --------- | ------------------------------------- |
+| `errors` | `Error[]` | One for each stanza that `data` lacks |
+
+`data` leaves out a stanza that does not parse, a second track of the same name,
+and a data track with no `type` or no data URL, each of which it can inherit
+from a parent. The URL is `mathDataUrl` for `mathWig` and `bigDataUrl` for other
+types; `wig` and `bedGraph` need none. Containers (`superTrack on`,
+`compositeTrack`, `container`, or any track that another names as its parent)
+need neither. The constructor still throws if the file has stanzas and none of
+them is a track.
+
+A track with no `shortLabel` takes its track name as one, as the UCSC browser
+does. A track names its parent with `parent`, or in older hubs with `subTrack`
+or `superTrack <name>`.
 
 - **`settings(trackName)`** — returns the track's entries merged with those of
   its parents, where a closer entry overrides a more distant one. Throws if the

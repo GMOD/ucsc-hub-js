@@ -36,7 +36,7 @@ export default class RaStanza {
     if (sep === -1) {
       if (this.nameKey === undefined) {
         throw new Error(
-          'First line in a stanza must have both a key and a value',
+          `First line in a stanza must have both a key and a value. Saw "${line.slice(0, 80)}"`,
         )
       }
       // Adding a key that already exists and has no value is a no-op

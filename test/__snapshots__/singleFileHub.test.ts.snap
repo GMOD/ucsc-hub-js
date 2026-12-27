@@ -363,6 +363,7 @@ SingleFileHub {
         "nameKey": "track",
       },
     },
+    "errors": [],
     "nameKey": "track",
   },
 }
@@ -721,6 +722,7 @@ TrackDbFile {
       "nameKey": "track",
     },
   },
+  "errors": [],
   "nameKey": "track",
 }
 `;

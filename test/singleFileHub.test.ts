@@ -55,3 +55,12 @@ test('skipValidation reads a hub with missing entries', () => {
   const hub = new SingleFileHub(text, { skipValidation: true })
   expect(Object.keys(hub.tracks.data)).toEqual(['t'])
 })
+
+test('one bad track does not stop the hub from loading', () => {
+  const hub = new SingleFileHub(
+    'hub h\nshortLabel s\nlongLabel l\nemail e\n\ngenome g\n\n' +
+      'track bad\n\ntrack good\ntype bigBed\nbigDataUrl good.bb\n',
+  )
+  expect(Object.keys(hub.tracks.data)).toEqual(['good'])
+  expect(hub.tracks.errors).toHaveLength(1)
+})
