@@ -1,3 +1,9 @@
+## [3.1.0](https://github.com/GMOD/ucsc-hub-js/compare/v3.0.0...v3.1.0) (2026-12-27)
+
+### Features
+
+- DataTracks() lists the tracks that hold data, without the ones that only group them ([162b8f4](https://github.com/GMOD/ucsc-hub-js/commit/162b8f404ed0b8aa0a378926ddf0da1621466e99))
+
 ## [3.0.0](https://github.com/GMOD/ucsc-hub-js/compare/v2.2.1...v3.0.0) (2026-12-27)
 
 ### Documentation
