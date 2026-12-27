@@ -1,3 +1,19 @@
+## [3.0.0](https://github.com/GMOD/ucsc-hub-js/compare/v2.2.1...v3.0.0) (2026-12-27)
+
+### Documentation
+
+- A repeated key takes its later value ([939595b](https://github.com/GMOD/ucsc-hub-js/commit/939595bd75b83cb5d6671ef458923fc3d0f7f81e))
+
+### Features
+
+- **BREAKING** Drop the checkIndent option, and read hubs with any indentation, empty files and leading comments ([d818761](https://github.com/GMOD/ucsc-hub-js/commit/d81876185b89dc04e990088dbc82da91017d7312))
+- **BREAKING** TrackDbFile leaves out a bad track and lists it in `errors` instead of throwing (#16) ([d280a4a](https://github.com/GMOD/ucsc-hub-js/commit/d280a4ae9ec607e300584be28a5078c377b56aec))
+
+### Other Changes
+
+- Drop two fixtures no test reads ([2e4633f](https://github.com/GMOD/ucsc-hub-js/commit/2e4633f01194687859c80d373f31f47544002692))
+- Follow UCSC's trackDb rules for parents and data URLs, and add ancestors() ([96473fa](https://github.com/GMOD/ucsc-hub-js/commit/96473fae0d02dc80ce5ff41e729e82f16ebdddfe))
+
 ## [2.2.1](https://github.com/GMOD/ucsc-hub-js/compare/v2.2.0...v2.2.1) (2026-12-26)
 
 ### Documentation
